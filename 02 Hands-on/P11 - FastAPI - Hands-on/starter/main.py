@@ -72,3 +72,22 @@ def tambah_matkul(m: MatkulIn):
     baru = {"id": next_id, **m.model_dump()}
     DATA.append(baru)
     return baru
+
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def ubah_matkul(kode: str, m: MatkulIn):
+    idx = next(
+        (i for i, item in enumerate(DATA) if item["kode"].lower() == kode.lower()),
+        None,
+    )
+    if idx is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Mata kuliah dengan kode {kode} tidak ditemukan",
+        )
+    if any(item["kode"] == m.kode and i != idx for i, item in enumerate(DATA)):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Mata kuliah dengan kode {m.kode} sudah ada",
+        )
+    DATA[idx].update(m.model_dump())
+    return DATA[idx]
