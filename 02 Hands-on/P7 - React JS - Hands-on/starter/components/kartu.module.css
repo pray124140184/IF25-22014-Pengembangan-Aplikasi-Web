@@ -1,1 +1,18 @@
-/* TODO 1.1: gaya .kartu: bingkai var(--utama), sudut 8px, padding, jarak bawah 12px, hover */
+/* TODO 1.1: gaya .kartu: bingkai var(--utama), sudut membulat */
+.kartu {
+  border: 2px solid var(--utama, #1d4ed8);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #ffffff;
+}
+
+.kartu h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.kartu p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #555;
+}
