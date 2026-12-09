@@ -99,3 +99,4 @@ def hapus_matkul(kode: str):
             DATA.pop(idx)
             return
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
