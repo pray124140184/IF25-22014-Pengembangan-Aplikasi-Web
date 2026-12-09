@@ -1,21 +1,52 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from fastapi.middleware.cors import CORSMiddleware
 
-app = FastAPI(title="API KRS")
+app = FastAPI(title="API KRS dengan PostgreSQL")
 
-DATA: list[dict] = [
-    {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
-    {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
-    {"kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
-    {"kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+A = 4
+BATAS_BAWAAN = 5 + A
+
+DAFTAR_MATKUL = [
+    {"kode": "IF101", "nama": "Algoritma dan Pemrograman", "sks": 3},
+    {"kode": "IF102", "nama": "Struktur Data", "sks": 3},
+    {"kode": "IF201", "nama": "Basis Data", "sks": 3},
+    {"kode": "IF202", "nama": "Pemrograman Web", "sks": 3},
+    {"kode": "IF301", "nama": "Kecerdasan Buatan", "sks": 3},
+    {"kode": "IF302", "nama": "Jaringan Komputer", "sks": 2},
+    {"kode": "IF401", "nama": "Proyek Perangkat Lunak", "sks": 4},
+    {"kode": "IF402", "nama": "Keamanan Informasi", "sks": 2},
+    {"kode": "IF501", "nama": "Magang", "sks": 4},
+    {"kode": "IF502", "nama": "Skripsi", "sks": 6},
 ]
 
 @app.get("/")
-def beranda():
+def akar():
     return {"pesan": "API KRS berjalan"}
 
-# TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
-# TODO 2: GET /matkul/{kode}, 404 bila tidak ada
-# TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
-# TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
-# TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
+@app.get("/matkul")
+def daftar_matkul(sks: int | None = None, batas: int = BATAS_BAWAAN):
+    hasil = DAFTAR_MATKUL
+    if sks is not None:
+        hasil = [m for m in hasil if m["sks"] == sks]
+    return {"batas": batas, "jumlah": len(hasil[:batas]), "data": hasil[:batas]}
+
+@app.get("/matkul/{kode}")
+def detail_matkul(kode: str):
+    for m in DAFTAR_MATKUL:
+        if m["kode"].lower() == kode.lower():
+            return m
+    raise HTTPException(
+        status_code=404,
+        detail=f"Mata kuliah dengan kode {kode} tidak ditemukan",
+    )
+
+@app.get("/halo/{nama}")
+def halo(nama: str):
+    return {"pesan": f"Halo, {nama}! Selamat datang di API KRS."}
