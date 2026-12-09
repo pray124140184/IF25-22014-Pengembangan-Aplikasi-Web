@@ -60,3 +60,15 @@ def detail_matkul(kode: str):
 @app.get("/halo/{nama}")
 def halo(nama: str):
     return {"pesan": f"Halo, {nama}! Selamat datang di API KRS."}
+
+@app.post("/matkul", response_model=MatkulOut, status_code=201)
+def tambah_matkul(m: MatkulIn):
+    if any(item["kode"] == m.kode for item in DATA):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Mata kuliah dengan kode {m.kode} sudah ada",
+        )
+    next_id = max((item["id"] for item in DATA), default=0) + 1
+    baru = {"id": next_id, **m.model_dump()}
+    DATA.append(baru)
+    return baru
